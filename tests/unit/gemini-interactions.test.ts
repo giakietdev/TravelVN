@@ -13,6 +13,7 @@ vi.mock("@google/genai", () => ({
   }),
 }));
 
+import { GoogleGenAI } from "@google/genai";
 import { callGeminiJson, callGeminiWithTools } from "@/lib/ai/gemini-client";
 import { GEMINI_TOOL_DECLARATIONS } from "@/lib/ai-tools/declarations";
 
@@ -93,11 +94,40 @@ describe("Gemini Interactions API client (@google/genai)", () => {
       store: false,
       generation_config: { thinking_level: "minimal" },
     });
+    expect(createInteractionMock.mock.calls[0][1]).toMatchObject({
+      maxRetries: 0,
+    });
+    expect(createInteractionMock.mock.calls[0][1].timeout_ms).toBeLessThanOrEqual(8000);
     expect(createInteractionMock.mock.calls[1][0]).toMatchObject({
       model: "gemini-4-hydrogen",
       store: false,
       generation_config: { thinking_level: "low" },
     });
+    expect(createInteractionMock.mock.calls[1][1]).toMatchObject({
+      maxRetries: 0,
+    });
+  });
+
+  it("configures bounded timeout and disables SDK retries on GoogleGenAI client", async () => {
+    process.env.GEMINI_API_KEY = "test-gemini-key-pm007";
+    createInteractionMock.mockResolvedValueOnce({
+      id: "int-pm007",
+      output_text: '{"ok":true}',
+    });
+
+    const result = await callGeminiJson<{ ok: boolean }>("ping", "sys", 5000);
+    expect(result).toEqual({ ok: true });
+    expect(GoogleGenAI).toHaveBeenCalledWith({
+      apiKey: "test-gemini-key-pm007",
+      httpOptions: {
+        timeout: 10000,
+        retryOptions: { attempts: 1 },
+      },
+    });
+    expect(createInteractionMock.mock.calls[0][1]).toMatchObject({
+      maxRetries: 0,
+    });
+    expect(createInteractionMock.mock.calls[0][1].timeout_ms).toBeLessThanOrEqual(5000);
   });
 
   it("callGeminiJson aborts immediately on 401 unauthorized without retrying fallback models", async () => {
@@ -151,6 +181,10 @@ describe("Gemini Interactions API client (@google/genai)", () => {
     expect(res?.reply).toContain("TOUR00001");
     expect(res?.recommendedTours.map((t) => t.code)).toEqual(["TOUR00001"]);
     expect(createInteractionMock).toHaveBeenCalledTimes(2);
+    expect(createInteractionMock.mock.calls[0][1]).toMatchObject({
+      maxRetries: 0,
+    });
+    expect(createInteractionMock.mock.calls[0][1].timeout_ms).toBeLessThanOrEqual(10000);
     expect(createInteractionMock.mock.calls[1][0]).toMatchObject({
       previous_interaction_id: "int-round-0",
       input: [
@@ -215,5 +249,9 @@ describe("Gemini Interactions API client (@google/genai)", () => {
     expect(deltas).toEqual(["Có tour ", "TOUR00001 Phú Quốc rất đẹp!"]);
     expect(res?.reply).toBe("Có tour TOUR00001 Phú Quốc rất đẹp!");
     expect(res?.recommendedTours.map((t) => t.code)).toEqual(["TOUR00001"]);
+    expect(createInteractionMock.mock.calls[0][1]).toMatchObject({
+      maxRetries: 0,
+    });
+    expect(createInteractionMock.mock.calls[0][1].timeout_ms).toBeLessThanOrEqual(10000);
   });
 });

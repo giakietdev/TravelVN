@@ -75,7 +75,7 @@ export async function runStreamingToolRound(
         },
         stream: true,
       },
-      { timeout_ms: Math.min(remainingMs, 10000) }
+      { timeout_ms: Math.min(remainingMs, 10000), maxRetries: 0 }
     );
 
     for await (const event of stream) {
@@ -152,7 +152,7 @@ export async function runUnaryToolRound(
           thinking_level: resolveThinkingLevel(model, "chat"),
         },
       },
-      { timeout_ms: Math.min(remainingMs, 10000) }
+      { timeout_ms: Math.min(remainingMs, 10000), maxRetries: 0 }
     );
 
     const calls: ToolCallRequest[] = (interaction.steps || [])

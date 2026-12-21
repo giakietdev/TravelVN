@@ -29,7 +29,14 @@ function getGenAIClient(apiKey: string): GoogleGenAI {
   if (cachedClient && cachedClientKey === apiKey) {
     return cachedClient;
   }
-  cachedClient = new GoogleGenAI({ apiKey });
+  // Disable SDK internal retry storms so fail-fast falls through to our model chain & NLP fallback.
+  cachedClient = new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      timeout: 10000,
+      retryOptions: { attempts: 1 },
+    },
+  });
   cachedClientKey = apiKey;
   return cachedClient;
 }
@@ -78,7 +85,7 @@ export async function callGeminiJson<T>(
             ...(jsonSchema ? { schema: jsonSchema } : {}),
           },
         },
-        { timeout_ms: Math.min(remaining, 8000) }
+        { timeout_ms: Math.min(remaining, 8000), maxRetries: 0 }
       );
 
       const text = interaction.output_text;
