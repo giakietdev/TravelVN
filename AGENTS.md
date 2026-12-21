@@ -15,7 +15,7 @@
   - `src/app/api/` — Client, Admin, Auth, Webhook, Cron, and Health endpoints (85 routes; keep synced with `openapi.json`).
   - `src/lib/` — Domain services (`orders/`, `ai/`, `ai-tools/`, `oauth.ts`, `loyalty.ts`, `payment-webhook*.ts`, `coupons-service.ts`, `jwt.ts`, `rate-limit.ts`, `permissions.ts`, `logger.ts`, `email.ts`, `env.ts`).
   - `prisma/` — `schema.prisma`, `migrations/`, `seed.ts`.
-  - `tests/unit/` — Vitest unit suites (186 tests across 12 files, V8 coverage thresholds: 80% lines/funcs/stmts, 70% branches).
+  - `tests/unit/` — Vitest unit suites (202 tests across 13 files, V8 coverage thresholds: 80% lines/funcs/stmts, 70% branches).
   - `scripts/e2e/` — 5-Tier API E2E suite (133 checks, run via `npm run test:e2e:api`).
   - `e2e/` — Playwright browser E2E suite (4 specs, run via `npm run test:e2e:browser`).
   - `docs/` — `SPECIFICATIONS.md`, `DECISIONS.md` (12 ADRs), `REVIEWER_GUIDE.md`, `PERFORMANCE.md`.
